@@ -1,14 +1,20 @@
+
 import os
+
 import pytest
-import pytest_html
 from playwright.sync_api import Page, expect
+
 from pages.navbar_component import NavbarComponent
 from pages.login_modal_page import LoginModalPage
 from pages.portfolio_page import PortfolioPage
-from pages.portfolio_page import PortfolioPage
 from pages.asset_manager_page import AssetManagerPage
+from pages.yield_simulator_page import YieldSimulatorPage
 
-UI_BASE_URL = os.getenv("UI_BASE_URL", "http://investapp-frontend.s3-website-us-east-1.amazonaws.com")
+
+UI_BASE_URL = os.getenv(
+    "UI_BASE_URL",
+    "http://investapp-frontend.s3-website-us-east-1.amazonaws.com"
+)
 TEST_USER = os.getenv("TEST_USER", "userXX")
 TEST_PASSWORD = os.getenv("TEST_PASSWORD", "Senha")
 
@@ -32,17 +38,28 @@ def login_modal(page: Page) -> LoginModalPage:
 def portfolio_page(page: Page) -> PortfolioPage:
     return PortfolioPage(page)
 
-    
+
 @pytest.fixture
 def asset_manager_page(page: Page) -> AssetManagerPage:
     return AssetManagerPage(page)
 
 
 @pytest.fixture
-def logged_page(page: Page, base_url: str, navbar: NavbarComponent, login_modal: LoginModalPage) -> Page:
+def yield_simulator_page(page: Page) -> YieldSimulatorPage:
+    return YieldSimulatorPage(page)
+
+
+@pytest.fixture
+def logged_page(
+    page: Page,
+    base_url: str,
+    navbar: NavbarComponent,
+    login_modal: LoginModalPage
+) -> Page:
     """
     Fixture que entrega o navegador logado via POM.
-    Abre o sistema, clica em Entrar na Navbar, executa o login e aguarda a sessão ativa.
+    Abre o sistema, clica em Entrar na Navbar, executa o login
+    e aguarda a sessão ativa.
     """
     page.goto(base_url)
     navbar.clicar_entrar()
@@ -60,18 +77,24 @@ def pytest_runtest_makereport(item, call):
 
     # Captura a tela ao final da execução do teste (ou em caso de erro)
     if report.when == "call":
-        page = item.funcargs.get("page")  # Obtém a instância da página do Playwright
+        page = item.funcargs.get("page")
+
         if page:
             # Cria a pasta de screenshots se não existir
             screenshot_dir = os.path.join("reports", "screenshots")
             os.makedirs(screenshot_dir, exist_ok=True)
 
             # Nomeia o arquivo com o nome do teste
-            screenshot_path = os.path.join(screenshot_dir, f"{item.name}.png")
+            screenshot_path = os.path.join(
+                screenshot_dir,
+                f"{item.name}.png"
+            )
             page.screenshot(path=screenshot_path, full_page=True)
 
             # Anexa a imagem salva diretamente dentro do relatório HTML
             pytest_html_plugin = item.config.pluginmanager.getplugin("html")
             if pytest_html_plugin:
-                extras.append(pytest_html_plugin.extras.image(screenshot_path))
+                extras.append(
+                    pytest_html_plugin.extras.image(screenshot_path)
+                )
             report.extras = extras

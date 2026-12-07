@@ -78,6 +78,15 @@ class PortfolioPage(BasePage):
         """Clica no botão de exclusão da linha informada."""
         linha.locator("[data-testid^='btn-delete-asset-']").click()
 
+    def remover_aportes_residuais(self, nome_ativo: str, dias_inv: str, dias_plan: str):
+        """Remove aportes iguais deixados por execuções anteriores interrompidas."""
+        linha = self.obter_linha_por_ativo_e_prazo(nome_ativo, dias_inv, dias_plan)
+        for _ in range(10):
+            if linha.count() == 0:
+                break
+            self.excluir_linha(linha)
+            self.page.wait_for_timeout(1500)
+
     # ------------------------------------------------------------------
     # Integrante 8: validações de formulário
     # ------------------------------------------------------------------

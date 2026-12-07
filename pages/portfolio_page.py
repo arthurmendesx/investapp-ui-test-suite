@@ -56,3 +56,34 @@ class PortfolioPage(BasePage):
         if self.linhas_tabela_carteira.filter(has_text="Nenhum ativo cadastrado").count() > 0:
             return 0
         return self.linhas_tabela_carteira.count()
+
+    # ------------------------------------------------------------------
+    # Integrante 4: exclusão de ativos e métricas consolidadas
+    # ------------------------------------------------------------------
+    def aceitar_alertas_de_confirmacao(self):
+        """Aceita automaticamente qualquer alert/confirm aberto pela tela."""
+        self.page.on("dialog", lambda dialogo: dialogo.accept())
+
+    def obter_patrimonio_total(self) -> str:
+        """Retorna o texto exibido no card de Patrimônio Atual."""
+        self.card_patrimonio_total.wait_for(state="visible")
+        return self.card_patrimonio_total.inner_text()
+
+    def excluir_linha(self, linha: Locator):
+        """Clica no botão de exclusão da linha informada."""
+        linha.locator("[data-testid^='btn-delete-asset-']").click()
+
+    # ------------------------------------------------------------------
+    # Integrante 8: validações de formulário
+    # ------------------------------------------------------------------
+    def submeter_formulario_vazio(self):
+        self.select_ativo.wait_for(state="visible")
+        self.input_quantidade.fill("")
+        self.input_preco_compra.fill("")
+        self.input_dias_investidos.fill("")
+        self.input_dias_planejados.fill("")
+        self.botao_adicionar.click()
+
+    def campo_quantidade_invalido(self) -> bool:
+        """True quando a validação nativa do navegador bloqueia o campo."""
+        return self.input_quantidade.evaluate("e => !e.checkValidity()")

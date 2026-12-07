@@ -1,3 +1,4 @@
+import random
 from playwright.sync_api import Page, expect
 
 from pages.navbar_component import NavbarComponent
@@ -64,17 +65,20 @@ def test_exclusao_recalcula_patrimonio_total(
     portfolio_page: PortfolioPage,
 ):
     """O card de Patrimônio Atual deve ser recalculado após a exclusão."""
+    # Prazo aleatório para não colidir com aportes de outras execuções
+    dias_inv = str(random.randint(100, 199))
+    dias_plan = str(random.randint(400, 499))
+
     navbar.navegar_para_carteira()
     portfolio_page.aceitar_alertas_de_confirmacao()
     portfolio_page.aguardar_carteira_carregada()
-    portfolio_page.remover_aportes_residuais("Poupança", "8", "88")
 
     patrimonio_antes = portfolio_page.obter_patrimonio_total()
 
     portfolio_page.cadastrar_aporte(
-        ativo="Poupança", quantidade="1000", preco="1.00", dias_inv="8", dias_plan="88"
+        ativo="CDB", quantidade="1000", preco="1.00", dias_inv=dias_inv, dias_plan=dias_plan
     )
-    linha = portfolio_page.obter_linha_por_ativo_e_prazo("Poupança", "8", "88")
+    linha = portfolio_page.obter_linha_por_ativo_e_prazo("CDB", dias_inv, dias_plan)
     expect(linha).to_be_visible(timeout=10000)
     expect(portfolio_page.card_patrimonio_total).not_to_have_text(
         patrimonio_antes, timeout=10000

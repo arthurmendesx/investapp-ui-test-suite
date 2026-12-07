@@ -8,7 +8,8 @@ class AccessibilityPage(BasePage):
 
     def __init__(self, page: Page):
         super().__init__(page)
-        self.mensagem_carteira_anonima = page.locator("[data-testid='portfolio-anonymous-msg']")
+        self.secao_boas_vindas = page.locator("[data-testid='welcome-hero']")
+        self.link_carteira = page.locator("[data-testid='nav-portfolio']")
         self.botao_adicionar_aporte = page.locator("[data-testid='btn-add-asset']")
         self.titulo_aplicacao = page.locator("[data-testid='app-title']")
 

@@ -47,15 +47,14 @@ def test_aporte_negativo_nao_entra_na_carteira(
 def test_formulario_bloqueado_sem_login(
     page: Page,
     base_url: str,
-    navbar: NavbarComponent,
     accessibility_page: AccessibilityPage,
 ):
-    """Sem sessão, a carteira mostra aviso e não libera o formulário de aporte."""
+    """Sem sessão, só a tela de boas-vindas aparece: carteira e formulário de aporte ficam bloqueados."""
     page.goto(base_url)
-    navbar.navegar_para_carteira()
 
-    expect(accessibility_page.mensagem_carteira_anonima).to_be_visible(timeout=10000)
-    expect(accessibility_page.botao_adicionar_aporte).not_to_be_visible()
+    expect(accessibility_page.secao_boas_vindas).to_be_visible(timeout=10000)
+    expect(accessibility_page.link_carteira).to_have_count(0)
+    expect(accessibility_page.botao_adicionar_aporte).to_have_count(0)
 
 
 def test_acessibilidade_basica(

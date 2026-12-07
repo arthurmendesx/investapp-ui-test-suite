@@ -9,6 +9,8 @@ from pages.login_modal_page import LoginModalPage
 from pages.portfolio_page import PortfolioPage
 from pages.asset_manager_page import AssetManagerPage
 from pages.yield_simulator_page import YieldSimulatorPage
+from pages.tax_optimizer_page import TaxOptimizerPage
+from pages.accessibility_page import AccessibilityPage
 
 
 UI_BASE_URL = os.getenv(
@@ -47,6 +49,16 @@ def asset_manager_page(page: Page) -> AssetManagerPage:
 @pytest.fixture
 def yield_simulator_page(page: Page) -> YieldSimulatorPage:
     return YieldSimulatorPage(page)
+
+
+@pytest.fixture
+def tax_optimizer_page(page: Page) -> TaxOptimizerPage:
+    return TaxOptimizerPage(page)
+
+
+@pytest.fixture
+def accessibility_page(page: Page) -> AccessibilityPage:
+    return AccessibilityPage(page)
 
 
 @pytest.fixture

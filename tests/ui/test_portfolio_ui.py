@@ -28,3 +28,58 @@ def test_cadastrar_novo_aporte_carteira(
     )
     expect(linha).to_be_visible(timeout=5000)
     expect(linha).to_contain_text("Poupança")
+
+# ---------------------------------------------------------------------
+# INTEGRANTE 4: exclusão de ativos e métricas consolidadas (US02)
+# ---------------------------------------------------------------------
+def test_excluir_ativo_da_carteira(
+    logged_page: Page,
+    navbar: NavbarComponent,
+    portfolio_page: PortfolioPage,
+):
+    """Exclui um ativo e valida a redução imediata da tabela."""
+    navbar.navegar_para_carteira()
+    portfolio_page.aceitar_alertas_de_confirmacao()
+
+    portfolio_page.cadastrar_aporte(
+        ativo="CDB", quantidade="100", preco="10.00", dias_inv="7", dias_plan="77"
+    )
+    linha = portfolio_page.obter_linha_por_ativo_e_prazo("CDB", "7", "77")
+    expect(linha).to_be_visible(timeout=10000)
+
+    total_inicial = portfolio_page.total_de_ativos_listados()
+    portfolio_page.excluir_linha(linha)
+
+    expect(portfolio_page.linhas_tabela_carteira).to_have_count(
+        max(total_inicial - 1, 1), timeout=10000
+    )
+    expect(
+        portfolio_page.obter_linha_por_ativo_e_prazo("CDB", "7", "77")
+    ).to_have_count(0)
+
+
+def test_exclusao_recalcula_patrimonio_total(
+    logged_page: Page,
+    navbar: NavbarComponent,
+    portfolio_page: PortfolioPage,
+):
+    """O card de Patrimônio Atual deve ser recalculado após a exclusão."""
+    navbar.navegar_para_carteira()
+    portfolio_page.aceitar_alertas_de_confirmacao()
+
+    patrimonio_antes = portfolio_page.obter_patrimonio_total()
+
+    portfolio_page.cadastrar_aporte(
+        ativo="Poupança", quantidade="1000", preco="1.00", dias_inv="8", dias_plan="88"
+    )
+    linha = portfolio_page.obter_linha_por_ativo_e_prazo("Poupança", "8", "88")
+    expect(linha).to_be_visible(timeout=10000)
+    expect(portfolio_page.card_patrimonio_total).not_to_have_text(
+        patrimonio_antes, timeout=10000
+    )
+
+    portfolio_page.excluir_linha(linha)
+
+    expect(portfolio_page.card_patrimonio_total).to_have_text(
+        patrimonio_antes, timeout=10000
+    )

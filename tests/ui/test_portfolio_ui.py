@@ -67,6 +67,7 @@ def test_exclusao_recalcula_patrimonio_total(
     navbar.navegar_para_carteira()
     portfolio_page.aceitar_alertas_de_confirmacao()
     portfolio_page.aguardar_carteira_carregada()
+    portfolio_page.remover_aportes_residuais("Poupança", "8", "88")
 
     patrimonio_antes = portfolio_page.obter_patrimonio_total()
 

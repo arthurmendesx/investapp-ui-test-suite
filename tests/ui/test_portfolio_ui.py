@@ -66,6 +66,7 @@ def test_exclusao_recalcula_patrimonio_total(
     """O card de Patrimônio Atual deve ser recalculado após a exclusão."""
     navbar.navegar_para_carteira()
     portfolio_page.aceitar_alertas_de_confirmacao()
+    portfolio_page.aguardar_carteira_carregada()
 
     patrimonio_antes = portfolio_page.obter_patrimonio_total()
 

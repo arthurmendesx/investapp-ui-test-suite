@@ -64,6 +64,11 @@ class PortfolioPage(BasePage):
         """Aceita automaticamente qualquer alert/confirm aberto pela tela."""
         self.page.on("dialog", lambda dialogo: dialogo.accept())
 
+    def aguardar_carteira_carregada(self):
+        """Espera a tabela e o resumo da carteira terminarem de carregar da API."""
+        self.linhas_tabela_carteira.first.wait_for(state="visible", timeout=10000)
+        self.page.wait_for_load_state("networkidle")
+
     def obter_patrimonio_total(self) -> str:
         """Retorna o texto exibido no card de Patrimônio Atual."""
         self.card_patrimonio_total.wait_for(state="visible")
